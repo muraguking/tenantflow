@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Edit Tenant - TenantFlow{% endblock %}
+
+{% block content %}
+<div class="grid">
+    <div class="col-12">
+        <div class="glass-card">
+            <div class="card-title">
+                {% if is_edit %}Edit {% else %}Assign {% endif %}{{ tenant_user.username }}
+            </div>
+            
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-grid">
+                    {{ form.assigned_unit.label_tag }}
+                    {{ form.assigned_unit }}
+                    
+                    {{ form.move_in_date.label_tag }}
+                    {{ form.move_in_date }}
+                    
+                    {{ form.manual_rent_due_date.label_tag }}
+                    {{ form.manual_rent_due_date }}
+                </div>
+                
+                <div style="margin-top:24px;">
+                    <md-filled-button type="submit">Save Changes</md-filled-button>
+                    <md-text-button href="{% url 'tenant_list' %}">Cancel</md-text-button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

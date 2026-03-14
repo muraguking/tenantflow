@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Payment History - TenantFlow{% endblock %}
+{% block content %}
+<div class="grid">
+    <div class="col-12" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px;">
+        <h2 style="margin:0; font-weight:700;">My Payment History</h2>
+        <md-filled-button href="{% url 'dashboard' %}">
+            <span class="material-symbols-outlined" slot="icon">dashboard</span> Dashboard
+        </md-filled-button>
+    </div>
+    
+    <div class="col-12">
+        <div class="glass-card" style="padding:0; overflow:hidden; border:1px solid var(--glass-border); background: var(--glass-bg);">
+            <div style="overflow-x: auto;">
+                <table style="width:100%; border-collapse:collapse; color:white;">
+                    <thead style="background:rgba(255,255,255,0.03);">
+                        <tr>
+                            <th style="padding:20px; text-align:left; border-bottom:1px solid var(--glass-border); font-size:13px; text-transform:uppercase; letter-spacing:1px; opacity:0.7;">Date</th>
+                            <th style="padding:20px; text-align:left; border-bottom:1px solid var(--glass-border); font-size:13px; text-transform:uppercase; letter-spacing:1px; opacity:0.7;">Unit</th>
+                            <th style="padding:20px; text-align:left; border-bottom:1px solid var(--glass-border); font-size:13px; text-transform:uppercase; letter-spacing:1px; opacity:0.7;">Amount</th>
+                            <th style="padding:20px; text-align:left; border-bottom:1px solid var(--glass-border); font-size:13px; text-transform:uppercase; letter-spacing:1px; opacity:0.7;">Phone</th>
+                            <th style="padding:20px; text-align:left; border-bottom:1px solid var(--glass-border); font-size:13px; text-transform:uppercase; letter-spacing:1px; opacity:0.7;">Ref / ID</th>
+                            <th style="padding:20px; text-align:left; border-bottom:1px solid var(--glass-border); font-size:13px; text-transform:uppercase; letter-spacing:1px; opacity:0.7;">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for payment in payments %}
+                        <tr style="transition: background 0.3s; cursor: default;" onmouseover="this.style.background='rgba(255,255,255,0.02)'" onmouseout="this.style.background='transparent'">
+                            <td style="padding:20px; border-bottom:1px solid var(--glass-border); font-size:15px;">{{ payment.created_at|date:"M j, Y H:i" }}</td>
+                            <td style="padding:20px; border-bottom:1px solid var(--glass-border); font-weight:600;">{{ payment.unit.unit_number|default:"N/A" }}</td>
+                            <td style="padding:20px; border-bottom:1px solid var(--glass-border); font-weight:700; color:var(--md-sys-color-primary);">Ksh {{ payment.amount }}</td>
+                            <td style="padding:20px; border-bottom:1px solid var(--glass-border); opacity:0.8;">{{ payment.phone_number }}</td>
+                            <td style="padding:20px; border-bottom:1px solid var(--glass-border); font-family:monospace; opacity:0.6; font-size:12px;">
+                                {% if payment.transaction_id %}{{ payment.transaction_id }}{% else %}<span style="font-style:italic;">Pending...</span>{% endif %}
+                            </td>
+                            <td style="padding:20px; border-bottom:1px solid var(--glass-border);">
+                                <span style="display:inline-flex; align-items:center; gap:6px; padding:6px 14px; border-radius:30px; font-size:11px; font-weight:700; text-transform:uppercase; 
+                                    {% if payment.status == 'SUCCESS' %}
+                                        background:rgba(76, 175, 80, 0.15); color:#81c784; border:1px solid rgba(76, 175, 80, 0.3);
+                                    {% elif payment.status == 'PENDING' %}
+                                        background:rgba(255, 152, 0, 0.15); color:#ffd54f; border:1px solid rgba(255, 152, 0, 0.3);
+                                    {% else %}
+                                        background:rgba(244, 67, 54, 0.15); color:#e57373; border:1px solid rgba(244, 67, 54, 0.3);
+                                    {% endif %}">
+                                    <span class="material-symbols-outlined" style="font-size:14px;">
+                                        {% if payment.status == 'SUCCESS' %}check_circle{% elif payment.status == 'PENDING' %}schedule{% else %}cancel{% endif %}
+                                    </span>
+                                    {{ payment.status }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" style="padding:80px; text-align:center; color:#a0a0a0;">
+                                <span class="material-symbols-outlined" style="font-size:48px; opacity:0.3; display:block; margin-bottom:16px;">receipt_long</span>
+                                No payments recorded yet.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
